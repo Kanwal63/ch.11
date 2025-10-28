@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chapter 11: The Dear Departed</title>
+<style>
+body { font-family: "Poppins", sans-serif; background: linear-gradient(135deg, #001233, #002f6c, #003d99); color: #fff; text-align: center; margin: 0; padding: 0; }
+header { background: linear-gradient(90deg, #001c45, #004aad); padding: 18px; font-size: 22px; font-weight: 700; color: #ffd700; box-shadow: 0 4px 15px rgba(0,0,0,0.4); letter-spacing: 1px; }
+header span { color: #ffffff; }
+header img { width: 22px; height: 22px; vertical-align: middle; margin-right: 6px; }
+h1 { font-size: 30px; margin-top: 20px; font-weight: 700; color: #00e6e6; text-shadow: 0 0 10px rgba(0,230,230,0.7); }
+.vocab-heading-block { background: linear-gradient(135deg, rgba(255,0,0,0.15), rgba(255,0,0,0.1)); border: 2px solid red; border-radius: 14px; display: inline-block; padding: 14px 35px; margin-top: 12px; color: #ffd700; font-size: 26px; font-weight: 700; text-shadow: 0 0 8px rgba(255,215,0,0.5); box-shadow: 0 0 15px rgba(255,0,0,0.3); }
+#set-selection { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; max-width: 650px; margin: 50px auto; }
+.set-btn { background: linear-gradient(135deg, #004aad, #0073e6); color: white; padding: 26px; border-radius: 16px; cursor: pointer; font-size: 18px; width: 45%; transition: 0.3s; box-shadow: 0 0 18px rgba(0,0,0,0.3); letter-spacing: 0.5px; font-weight: 700; }
+.set-btn:hover { background: linear-gradient(135deg, #0073e6, #00aaff); box-shadow: 0 0 20px rgba(0,170,255,0.5); transform: scale(1.05); }
+#game { max-width: 520px; margin: 35px auto; background: rgba(255,255,255,0.08); border-radius: 20px; padding: 30px; box-shadow: 0 0 35px rgba(0,0,0,0.5); backdrop-filter: blur(5px); display:none; }
+#word { font-size: 32px; font-weight: bold; color: #fff; margin-bottom: 20px; text-shadow: 1px 1px 6px rgba(255,255,255,0.6); letter-spacing: 1px; }
+.option { background: rgba(0,0,0,0.5); border: 2px solid transparent; border-radius: 14px; padding: 20px; margin: 15px 0; font-size: 22px; font-weight: 600; color: #fff; cursor: pointer; transition: all 0.3s ease; letter-spacing: 1px; }
+.option:hover { background: linear-gradient(90deg, rgba(255,215,0,0.15), rgba(0,230,230,0.1)); border-color: #00e6e6; box-shadow: 0 0 18px rgba(0,230,230,0.4); transform: scale(1.03); }
+.correct { background: linear-gradient(90deg, #059669, #10b981) !important; border-color: #22c55e; box-shadow: 0 0 18px rgba(34,197,94,0.7); }
+.wrong { background: linear-gradient(90deg, #991b1b, #dc2626) !important; border-color: #f87171; box-shadow: 0 0 15px rgba(248,113,113,0.6); }
+#feedback { font-size: 22px; font-weight: bold; margin-top: 15px; }
+#bottom-controls { display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 25px; flex-wrap: wrap; }
+.extra-btn, #score, #wrongCount { background: linear-gradient(135deg, #003d99, #006ad5); border: none; color: #fff; padding: 12px 24px; border-radius: 10px; cursor: pointer; font-size: 16px; transition: 0.3s; box-shadow: 0 0 10px rgba(0,106,213,0.4); }
+.extra-btn:hover { background: linear-gradient(135deg, #005bb5, #0088ff); transform: scale(1.05); }
+@media(max-width:600px){ #game { width: 90%; padding: 18px; } h1 { font-size: 24px; } #word { font-size: 26px; } .option { font-size: 20px; padding: 16px; } .set-btn { width: 80%; font-size: 16px; } header img { width: 18px; height: 18px; } .vocab-heading-block { font-size: 22px; padding: 10px 24px; } }
+</style>
+</head>
+<body>
+<header>
+Shaheen School & Coaching Center <br>
+<img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp">
+<span>03138682068</span>
+</header>
+
+<h1>Unit 11: The Dear Departed</h1>
+<div class="vocab-heading-block">Vocabulary Test</div>
+
+<div id="set-selection">
+<div class="set-btn" onclick="startSet(0)">Set 1 (Words 1–20)</div>
+<div class="set-btn" onclick="startSet(1)">Set 2 (Words 21–40)</div>
+<div class="set-btn" onclick="startSet(2)">Set 3 (Words 41–60)</div>
+<div class="set-btn" onclick="startSet(3)">Set 4 (Words 61–80)</div>
+</div>
+
+<div id="game">
+<div id="word">Loading...</div>
+<div id="options"></div>
+
+<div id="bottom-controls">
+<div id="score">Correct: 0 / 0</div> 
+<div id="wrongCount">Wrong: 0</div>
+<button class="extra-btn" onclick="restartGame()">🔄 Reset</button>
+</div>
+<div id="feedback"></div>
+</div>
+
+<script>
+const vocab=[
+{word:"Horace",meaning:"main character (اہم کردار)"},
+{word:"Mrs. Slater",meaning:"neighbor (پڑوسی)"},
+{word:"Mr. Slater",meaning:"neighbor (پڑوسی)"},
+{word:"Lucy",meaning:"daughter (بیٹی)"},
+{word:"Horace's will",meaning:"inheritance document (وصیت)"},
+{word:"Deception",meaning:"trick (فریب)"},
+{word:"Inheritance",meaning:"property received (وراثت)"},
+{word:"Pretence",meaning:"false show (ظاہری دکھاوا)"},
+{word:"Hypocrisy",meaning:"false behavior (منافقت)"},
+{word:"Death news",meaning:"news of passing (موت کی خبر)"},
+{word:"Family feud",meaning:"family quarrel (خاندانی جھگڑا)"},
+{word:"Greed",meaning:"desire for more (لالچ)"},
+{word:"Mourning",meaning:"grieving (سوگ)"},
+{word:"Lying",meaning:"telling falsehood (جھوٹ بولنا)"},
+{word:"Contradiction",meaning:"opposite statement (تضاد)"},
+{word:"Neighbor's advice",meaning:"guidance (پڑوسی کی نصیحت)"},
+{word:"Deceit",meaning:"dishonesty (فریب کاری)"},
+{word:"Funeral",meaning:"burial ceremony (دفن کی تقریب)"},
+{word:"Comical situations",meaning:"funny events (مزاحیہ حالات)"},
+{word:"Exaggeration",meaning:"overstatement (مبالغہ)"},
+// Set 2
+{word:"Gossip",meaning:"idle talk (افواہ)"},
+{word:"Widow",meaning:"woman without husband (بیوہ عورت)"},
+{word:"Relatives",meaning:"family members (رشتہ دار)"},
+{word:"Inheritance dispute",meaning:"argument over property (وراثت کا تنازعہ)"},
+{word:"Business interest",meaning:"investment (کاروباری مفاد)"},
+{word:"Credibility",meaning:"trustworthiness (ساکھ)"},
+{word:"Charity",meaning:"help to needy (خیرات)"},
+{word:"Deceased",meaning:"dead person (مرحوم)"},
+{word:"Miser",meaning:"stingy person (کنجوس)"},
+{word:"Foolishness",meaning:"lack of sense (احمقانہ)"},
+{word:"Letter",meaning:"written message (خط)"},
+{word:"Confusion",meaning:"uncertainty ( الجھن)"},
+{word:"Honesty",meaning:"truthfulness (ایمانداری)"},
+{word:"Planning",meaning:"preparation (منصوبہ بندی)"},
+{word:"Apology",meaning:"saying sorry (معافی)"},
+{word:"Suspicion",meaning:"doubt (شک)"},
+{word:"Visit",meaning:"going to see (دورہ)"},
+{word:"Imitation",meaning:"copying (نقل)"},
+{word:"Ridicule",meaning:"mocking (مزاق)"},
+{word:"Resolution",meaning:"decision (فیصلہ)"},
+// Set 3
+{word:"Argument",meaning:"disagreement (بحث)"},
+{word:"Neighbourhood",meaning:"local area (پڑوس)"},
+{word:"Coffin",meaning:"box for dead (تابوت)"},
+{word:"Surprise",meaning:"unexpected event (حیرت)"},
+{word:"Curiosity",meaning:"interest to know (تجسس)"},
+{word:"Respect",meaning:"honour (عزت)"},
+{word:"Excuse",meaning:"reason (عذر)"},
+{word:"Observation",meaning:"watching carefully (مشاہدہ)"},
+{word:"Advice",meaning:"guidance (مشورہ)"},
+{word:"Humor",meaning:"funny quality (مزاح)"},
+{word:"Decision",meaning:"conclusion (فیصلہ)"},
+{word:"Reaction",meaning:"response (ردعمل)"},
+{word:"Attention",meaning:"focus (توجہ)"},
+{word:"Politeness",meaning:"courtesy (ادب)"},
+{word:"Interruption",meaning:"breaking in (رکاوٹ)"},
+{word:"Conversation",meaning:"talk (گفتگو)"},
+{word:"Manners",meaning:"behavior (اخلاق)"},
+{word:"Complaint",meaning:"expression of dissatisfaction (شکایت)"},
+{word:"Neglect",meaning:"not paying attention (لاپرواہی)"},
+{word:"Reputation",meaning:"public opinion (شہرت)"},
+// Set 4
+{word:"Appearance",meaning:"look (ظاہری شکل)"},
+{word:"Attitude",meaning:"mindset (رویہ)"},
+{word:"Emotion",meaning:"feeling (جذبہ)"},
+{word:"Sarcasm",meaning:"mocking tone (طنزیہ لہجہ)"},
+{word:"Forgiveness",meaning:"pardoning (معافی)"},
+{word:"Generosity",meaning:"willingness to give (سخاوت)"},
+{word:"Mischief",meaning:"playful misbehavior (شرارت)"},
+{word:"Hospitality",meaning:"friendly welcome (مہمان نوازی)"},
+{word:"Courtesy",meaning:"politeness (ادب)"},
+{word:"Honour",meaning:"respect (عزت)"},
+{word:"Kindness",meaning:"goodness (مہربانی)"},
+{word:"Sincerity",meaning:"honesty (اخلاص)"},
+{word:"Understanding",meaning:"comprehension (فہم)"},
+{word:"Patience",meaning:"tolerance (صبر)"},
+{word:"Temper",meaning:"mood (مزاج)"},
+{word:"Happiness",meaning:"joy (خوشی)"},
+{word:"Sadness",meaning:"sorrow (اداسی)"},
+{word:"Surprise visit",meaning:"unexpected guest (حیران کن دورہ)"},
+{word:"Gifts",meaning:"presents (تحفے)"},
+{word:"Celebration",meaning:"party (تقریب)"}
+];
+
+let current=0,score=0,wrong=0,total=0,currentSet=[];
+const wordDiv=document.getElementById("word");
+const optionsDiv=document.getElementById("options");
+const feedbackDiv=document.getElementById("feedback");
+const scoreDiv=document.getElementById("score");
+const wrongDiv=document.getElementById("wrongCount");
+
+function shuffleArray(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}}
+
+function startSet(setIndex){
+document.getElementById("set-selection").style.display="none";
+document.getElementById("game").style.display="block";
+currentSet=vocab.slice(setIndex*20,(setIndex+1)*20);
+score=0;wrong=0;current=0;total=currentSet.length;
+scoreDiv.textContent=`Correct: 0 / ${total}`;
+wrongDiv.textContent=`Wrong: 0`;
+loadWord();
+}
+
+function loadWord(){
+feedbackDiv.textContent="";
+optionsDiv.innerHTML="";
+if(current>=currentSet.length){
+wordDiv.textContent="🎉 Game Complete!";
+feedbackDiv.innerHTML=`Your Final Score: <b>${score}/${currentSet.length}</b>`;
+return;
+}
+const w=currentSet[current];
+wordDiv.textContent=w.word.toUpperCase();
+let options=[w.meaning];
+while(options.length<3){
+const random=currentSet[Math.floor(Math.random()*currentSet.length)].meaning;
+if(!options.includes(random)) options.push(random);
+}
+shuffleArray(options);
+options.forEach(opt=>{
+const btn=document.createElement("div");
+btn.classList.add("option");
+btn.textContent=opt;
+btn.onclick=()=>checkAnswer(btn,opt===w.meaning);
+optionsDiv.appendChild(btn);
+});
+}
+
+function checkAnswer(btn,correct){
+const allOptions=document.querySelectorAll(".option");
+const correctOpt=[...allOptions].find(o=>o.textContent===currentSet[current].meaning);
+if(correct){
+btn.classList.add("correct");
+score++;
+feedbackDiv.style.color="lime";
+feedbackDiv.textContent="✅ Correct";
+}else{
+btn.classList.add("wrong");
+wrong++;
+wrongDiv.textContent=`Wrong: ${wrong}`;
+if(correctOpt) correctOpt.classList.add("correct");
+feedbackDiv.style.color="red";
+feedbackDiv.textContent="❌ Wrong";
+}
+scoreDiv.textContent=`Correct: ${score} / ${total}`;
+allOptions.forEach(o=>o.style.pointerEvents="none");
+setTimeout(()=>{current++;loadWord();},1500);
+}
+
+function restartGame(){
+document.getElementById("game").style.display="none";
+document.getElementById("set-selection").style.display="flex";
+score=0;wrong=0;current=0;
+feedbackDiv.textContent="";
+scoreDiv.textContent=`Correct: 0 / 0`;
+wrongDiv.textContent=`Wrong: 0`;
+}
+</script>
+</body>
+</html>
